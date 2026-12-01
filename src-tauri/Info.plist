@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- macOS only: Tauri merges this into the app's Info.plist. Windows and Android never read it. -->
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>DigitGlance uses the microphone only when you ask the AI assistant a question by voice.</string>
+  <key>NSCameraUsageDescription</key>
+  <string>DigitGlance uses the camera only when you photograph a receipt or a document for your records.</string>
+</dict>
+</plist>
