@@ -17,7 +17,7 @@
   <key>com.apple.security.files.downloads.read-write</key>
   <true/>
   <key>com.apple.application-identifier</key>
-  <string>5NPJPGZ77K.com.digitglance.trade</string>
+  <string>5NPJPGZ77K.com.digitglance.trade.mobile</string>
   <key>com.apple.developer.team-identifier</key>
   <string>5NPJPGZ77K</string>
 </dict>

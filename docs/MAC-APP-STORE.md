@@ -3,29 +3,37 @@
 Trade only. The direct-download build and the Windows, Books and School apps
 are not touched by any of this.
 
-## Once, in the Apple Developer account (team 5NPJPGZ77K)
+The Mac app is in the SAME App Store record as the iPhone and iPad app (Apple
+ID 6802106033), so its bundle id is `com.digitglance.trade.mobile`. Like the
+Mac version submitted in September 2026, it opens the web app in one window.
+The offline till, which the direct-download app opens, is not in it.
 
-1. Identifiers: register the App ID `com.digitglance.trade` (macOS).
-2. Certificates: create **Apple Distribution** and **Mac Installer Distribution**.
-   Export both, with their private keys, into ONE `.p12` with a password.
-3. Profiles: create a **Mac App Store Connect** provisioning profile for that App ID.
-4. App Store Connect: create a new macOS app with that bundle id.
+## The Mac that already has the certificates
 
-## Once, in this repository's Actions secrets
+Needs **Apple Distribution** and **3rd Party Mac Developer Installer** (team
+5NPJPGZ77K) in its keychain, and the Mac App Store provisioning profile.
+
+```
+npm install
+npx tauri icon assets/trade-icon-source.png -o src-tauri/icons/trade
+npx tauri build --target universal-apple-darwin --features store --bundles app --config src-tauri/tauri.trade.conf.json --config src-tauri/tauri.trade.appstore.conf.json --config '{"bundle":{"macOS":{"bundleVersion":"NUMBER"}}}'
+scripts/mas-package.sh "DigitGlance Trade" com.digitglance.trade.mobile <the .provisionprofile>
+```
+
+NUMBER must be above every build number already uploaded for the Mac app.
+
+## Or in GitHub Actions
 
 | Secret | Value |
 |---|---|
-| `MAS_CERTIFICATES_P12` | the `.p12`, base64 encoded (`base64 -i certs.p12`) |
+| `MAS_CERTIFICATES_P12` | both certificates with their keys in one `.p12`, base64 encoded |
 | `MAS_CERTIFICATES_PASSWORD` | its password |
 | `MAS_TRADE_PROVISIONING_PROFILE` | the `.provisionprofile`, base64 encoded |
 
-## Each submission
+Actions, **Mac App Store (Trade)**, Run workflow, then download the `.pkg`.
 
-1. Actions, **Mac App Store (Trade)**, Run workflow.
-2. Download the `.pkg` artifact and upload it with Apple's Transporter app.
-3. Test it through TestFlight: the till, the back office, DIAA by voice, a file
-   upload, and that the till's data survives a restart.
-4. Submit in App Store Connect with the review notes and a demo account.
+## Then
 
-The build number is the workflow's run number, so every run can be uploaded.
-Silent receipt printing is Windows only; a Mac prints through the system dialog.
+1. Upload the `.pkg` with Apple's Transporter app.
+2. Test it through TestFlight: sign in, DIAA by voice, a file upload, a print.
+3. Submit in App Store Connect with the review notes and a demo account.

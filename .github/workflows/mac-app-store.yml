@@ -15,6 +15,7 @@ on:
       - "src-tauri/Info.plist"
       - "src-tauri/src/lib.rs"
       - "src-tauri/tauri.trade.appstore.conf.json"
+      - "scripts/mas-package.sh"
       - ".github/workflows/mac-app-store.yml"
   workflow_dispatch:
 
@@ -47,11 +48,14 @@ jobs:
         run: npx tauri icon assets/trade-icon-source.png -o src-tauri/icons/trade
 
       - name: Build the app (no updater, unsigned)
+        # Apple wants every Mac upload's build number above all earlier ones.
+        # The earlier uploads were made by hand, so these start well past them.
         run: |
+          BUILD=$((1000 + GITHUB_RUN_NUMBER))
           npx tauri build --target universal-apple-darwin --features store --bundles app \
             --config src-tauri/tauri.trade.conf.json \
             --config src-tauri/tauri.trade.appstore.conf.json \
-            --config '{"bundle":{"macOS":{"bundleVersion":"${{ github.run_number }}"}}}'
+            --config "{\"bundle\":{\"macOS\":{\"bundleVersion\":\"$BUILD\"}}}"
 
       - name: Check the bundle
         run: |
@@ -61,9 +65,10 @@ jobs:
           for key in NSCameraUsageDescription NSMicrophoneUsageDescription LSApplicationCategoryType CFBundleVersion; do
             /usr/libexec/PlistBuddy -c "Print :$key" "$PLIST"
           done
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")" = com.digitglance.trade
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")" = com.digitglance.trade.mobile
           lipo -archs "$APP/Contents/MacOS/"* | tee /dev/stderr | grep -q arm64
           plutil -lint src-tauri/macos/trade.entitlements
+          bash -n scripts/mas-package.sh
 
       - name: Sign and package
         if: github.event_name == 'workflow_dispatch'
