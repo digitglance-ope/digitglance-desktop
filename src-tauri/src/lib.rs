@@ -56,7 +56,12 @@ const STORE_PRODUCTS: &[&str] = &["com.digitglance.trade", "com.digitglance.desk
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+
+    // Not in the Mac App Store build: macOS itself keeps one instance of an
+    // app bundle, and the plugin's socket in /tmp is outside the sandbox.
+    #[cfg(not(all(target_os = "macos", feature = "store")))]
+    let builder = builder
         // Single instance: relaunching the app focuses the existing window
         // instead of opening a second one. (It also guarantees one process,
         // so one writer, on the till's database file.)
@@ -70,7 +75,9 @@ pub fn run() {
                 let _ = window.show();
                 let _ = window.set_focus();
             }
-        }))
+        }));
+
+    let builder = builder
         // The till's device HTTP (scoped to the API in capabilities/till.json)
         // and its dialogs. Granted to the till window only.
         .plugin(tauri_plugin_http::init())

@@ -1,0 +1,116 @@
+name: Mac App Store (Trade)
+
+# Builds DigitGlance TRADE for the Mac App Store: universal, sandboxed, with no
+# self-updater (`--features store`, the App Store updates the app). macOS only:
+# nothing here builds, publishes or updates the Windows or Android apps.
+#
+# A pull request that touches this only proves the app builds. A manual run
+# signs it and leaves the .pkg as an artifact to upload with Transporter.
+# Nothing is ever uploaded to Apple from here. See docs/MAC-APP-STORE.md.
+
+on:
+  pull_request:
+    paths:
+      - "src-tauri/macos/**"
+      - "src-tauri/Info.plist"
+      - "src-tauri/src/lib.rs"
+      - "src-tauri/tauri.trade.appstore.conf.json"
+      - "scripts/mas-package.sh"
+      - ".github/workflows/mac-app-store.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+          key: mac-app-store
+
+      - run: npm install
+
+      - name: App icons
+        run: npx tauri icon assets/trade-icon-source.png -o src-tauri/icons/trade
+
+      - name: Build the app (no updater, unsigned)
+        # Apple wants every Mac upload's build number above all earlier ones.
+        # The earlier uploads were made by hand, so these start well past them.
+        run: |
+          BUILD=$((1000 + GITHUB_RUN_NUMBER))
+          npx tauri build --target universal-apple-darwin --features store --bundles app \
+            --config src-tauri/tauri.trade.conf.json \
+            --config src-tauri/tauri.trade.appstore.conf.json \
+            --config "{\"bundle\":{\"macOS\":{\"bundleVersion\":\"$BUILD\"}}}"
+
+      - name: Check the bundle
+        run: |
+          set -euo pipefail
+          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/DigitGlance Trade.app"
+          PLIST="$APP/Contents/Info.plist"
+          for key in NSCameraUsageDescription NSMicrophoneUsageDescription LSApplicationCategoryType CFBundleVersion; do
+            /usr/libexec/PlistBuddy -c "Print :$key" "$PLIST"
+          done
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")" = com.digitglance.trade.mobile
+          lipo -archs "$APP/Contents/MacOS/"* | tee /dev/stderr | grep -q arm64
+          plutil -lint src-tauri/macos/trade.entitlements
+          bash -n scripts/mas-package.sh
+
+      - name: Sign and package
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          P12: ${{ secrets.MAS_CERTIFICATES_P12 }}
+          P12_PASSWORD: ${{ secrets.MAS_CERTIFICATES_PASSWORD }}
+          PROFILE: ${{ secrets.MAS_TRADE_PROVISIONING_PROFILE }}
+        run: |
+          set -euo pipefail
+          for v in P12 P12_PASSWORD PROFILE; do
+            [ -n "${!v}" ] || { echo "::error::A signing secret is not set ($v). See docs/MAC-APP-STORE.md."; exit 1; }
+          done
+          APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/DigitGlance Trade.app"
+          KC="$RUNNER_TEMP/mas.keychain-db"
+          KCP="$(openssl rand -hex 24)"
+          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/mas.p12"
+          security create-keychain -p "$KCP" "$KC"
+          security set-keychain-settings -lut 3600 "$KC"
+          security unlock-keychain -p "$KCP" "$KC"
+          security import "$RUNNER_TEMP/mas.p12" -k "$KC" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productbuild -T /usr/bin/productsign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KCP" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" login.keychain-db
+          printf '%s' "$PROFILE" | base64 --decode > "$APP/Contents/embedded.provisionprofile"
+          xattr -cr "$APP"
+          APP_ID="$(security find-identity -v -p codesigning "$KC" | grep -oE '"(Apple Distribution|3rd Party Mac Developer Application): [^"]+"' | head -1 | tr -d '"')"
+          PKG_ID="$(security find-identity -v "$KC" | grep -oE '"(Mac Installer Distribution|3rd Party Mac Developer Installer): [^"]+"' | head -1 | tr -d '"')"
+          [ -n "$APP_ID" ] && [ -n "$PKG_ID" ] || { echo "::error::The .p12 needs both the app and the installer certificate."; exit 1; }
+          codesign --force --timestamp --options runtime --entitlements src-tauri/macos/trade.entitlements --sign "$APP_ID" "$APP"
+          codesign --verify --strict --verbose=2 "$APP"
+          mkdir -p out
+          productbuild --component "$APP" /Applications --sign "$PKG_ID" --keychain "$KC" "out/DigitGlance-Trade-mac-app-store.pkg"
+          pkgutil --check-signature out/*.pkg
+
+      - name: Remove the signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/mas.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/mas.p12"
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: DigitGlance-Trade-mac-app-store
+          path: out/*.pkg
+          if-no-files-found: error
