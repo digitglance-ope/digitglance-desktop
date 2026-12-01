@@ -5,7 +5,8 @@ name: Mac App Store (Trade)
 # nothing here builds, publishes or updates the Windows or Android apps.
 #
 # A pull request that touches this only proves the app builds. A manual run
-# signs it and leaves the .pkg as an artifact to upload with Transporter.
+# signs it and leaves the .pkg as an artifact to upload with Transporter. Both
+# keep the unsigned app as an artifact for a week.
 # Nothing is ever uploaded to Apple from here. See docs/MAC-APP-STORE.md.
 
 on:
@@ -69,6 +70,19 @@ jobs:
           lipo -archs "$APP/Contents/MacOS/"* | tee /dev/stderr | grep -q arm64
           plutil -lint src-tauri/macos/trade.entitlements
           bash -n scripts/mas-package.sh
+
+      - name: Keep the unsigned app, for signing on a Mac that holds the certificates
+        run: |
+          mkdir -p unsigned
+          tar -C src-tauri/target/universal-apple-darwin/release/bundle/macos -czf unsigned/DigitGlance-Trade-unsigned.tar.gz "DigitGlance Trade.app"
+          shasum -a 256 unsigned/*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DigitGlance-Trade-unsigned
+          path: unsigned/*.tar.gz
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Sign and package
         if: github.event_name == 'workflow_dispatch'
