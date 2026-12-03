@@ -4,7 +4,7 @@
 // the built app (see build-layout.mjs and .github/workflows/store-msix.yml).
 // Everything here is pure (no I/O) so it can be unit-tested with node:test.
 
-export const PRODUCTS = ["trade", "books", "school"];
+export const PRODUCTS = ["trade", "books", "school", "coop"];
 export const ARCHES = ["x64", "arm64"];
 
 // Desktop Bridge minimum: Windows 10 1809. MaxVersionTested = Windows 11 24H2.

@@ -20,7 +20,7 @@ on:
         description: Product
         required: true
         type: choice
-        options: [trade, books, school]
+        options: [trade, books, school, coop]
       version_tag:
         description: Published versioned tag to promote (e.g. trade-v1.0.1)
         required: true

@@ -32,8 +32,8 @@ page, or from **https://digitglance.com/download**.
 
 ## Build & release
 
-This one shell builds **three separate single-product apps** — DigitGlance Trade,
-DigitGlance Books and DigitGlance School — each with its own window title, bundle
+This one shell builds **four separate single-product apps** — DigitGlance Trade,
+DigitGlance Books, DigitGlance School and DigitGlance Coop — each with its own window title, bundle
 identifier, icons, landing page and update feed, taken from
 `src-tauri/tauri.<product>.conf.json` merged over the base `tauri.conf.json`.
 
@@ -61,8 +61,14 @@ Local build:
 ```bash
 npm install
 npm run icons:trade    # generate that product's icon set
-npm run build:trade    # or :books / :school — or npm run dev:trade
+npm run build:trade    # or :books / :school / :coop — or npm run dev:trade
 ```
+
+DigitGlance Coop (`coop.digitglance.com`) also keeps links that open a new
+window apart: its own pages (receipts, card printing) open in an app window
+with the signed-in session, other sites and `mailto:` open in the default
+browser. Without that, Tauri on Windows ignores such links. See
+`src-tauri/src/links.rs`.
 
 Building needs a **native Perl** for SQLCipher's vendored OpenSSL (Windows:
 Strawberry Perl; Git-Bash Perl does not work). Offline-till local-store tests: `cd src-tauri &&
@@ -86,7 +92,7 @@ in [**docs/STORE.md**](docs/STORE.md).
 
 ```bash
 npm run test:msix          # manifest/asset generator tests (no Rust needed)
-npm run build:store:trade  # local Store-flavour binary (needs Rust)
+npm run build:store:trade  # local Store-flavour binary (needs Rust); or :books / :school / :coop
 ```
 
 ### Android (Play Store)
