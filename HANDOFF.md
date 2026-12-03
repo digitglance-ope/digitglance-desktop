@@ -1,6 +1,6 @@
 # Per-product desktop apps — handoff
 
-This repo now builds **three** DigitGlance desktop apps from one shared Tauri
+This repo now builds **four** DigitGlance desktop apps from one shared Tauri
 shell, one per product. Each app is a thin, hardened native window onto the live
 web product — no business logic, no privileged IPC to the remote origin — exactly
 like the old unified app, but branded and locked to a single product.
@@ -10,6 +10,21 @@ like the old unified app, but branded and locked to a single product.
 | DigitGlance Trade | `com.digitglance.trade` | `https://digitglance.com/app` | `trade-v*` | `trade-latest` |
 | DigitGlance Books | `com.digitglance.books` | `https://digitglance.com/app/accounting` | `books-v*` | `books-latest` |
 | DigitGlance School | `com.digitglance.school` | `https://school.digitglance.com/app/login?client=school-desktop` | `school-v*` | `school-latest` |
+| DigitGlance Coop | `com.digitglance.coop` | `https://coop.digitglance.com/login?client=coop-desktop` | `coop-v*` | `coop-latest` |
+
+**Coop** (added December 2026, first version 1.0.0) runs on its own origin like
+School. Its officers sign in at `/login`, members at `/portal/login` (linked from
+the officers' page). The Coop web app does not read `?client=coop-desktop`
+today: it is a single product with nothing to hide in a shell. Coop's main
+window is built by the shell (`"create": false` in `tauri.coop.conf.json`) so it
+can carry the link policy in `src-tauri/src/links.rs`: links that ask for a new
+window open the product's own pages in an app window (they need the signed-in
+session) and everything else in the default browser. Without a handler, Tauri
+on Windows silently ignores every `target="_blank"` link and `window.open`;
+Trade's back office, Books and School still behave that way and can opt in by
+adding their host to `IN_APP_HOSTS` and `"create": false` to their config.
+Downloads use WebView2's own download flow (saved to Downloads), printing its
+print dialog, and the camera on "Scan cards" WebView2's permission prompt.
 
 ## What changed
 
@@ -52,7 +67,7 @@ re-vendor, never one without the other.
 
 ## Build a product
 
-Local (needs Rust): `npm run build:trade` (or `:books` / `:school`).
+Local (needs Rust): `npm run build:trade` (or `:books` / `:school` / `:coop`).
 CI: push a tag, e.g. `git tag trade-v1.0.0 && git push origin trade-v1.0.0`, or
 run **Release (per product)** from the Actions tab and pick the product.
 
@@ -123,5 +138,5 @@ durability rules, test list and timings are in `docs/LOCAL-STORE-API.md`.
   (Strawberry on Windows; the release workflow points `OPENSSL_SRC_PERL` at it).
 - `.github/workflows/local-store-tests.yml` runs the store tests and clippy on
   Windows for every PR touching `src-tauri/`.
-- Only DigitGlance Trade (and the base dev config) enable the store; Books and
-  School reject the commands.
+- Only DigitGlance Trade (and the base dev config) enable the store; Books,
+  School and Coop reject the commands.

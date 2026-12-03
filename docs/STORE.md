@@ -1,4 +1,4 @@
-# Microsoft Store (MSIX) — DigitGlance Trade, Books and School
+# Microsoft Store (MSIX) — DigitGlance Trade, Books, School and Coop
 
 **Decision (owner):** Windows customers get the apps from the **Microsoft
 Store as MSIX packages**. Microsoft signs each package when it publishes it, so
@@ -94,11 +94,12 @@ package carries them.
 
 | Variable | Partner Center field | Notes |
 |---|---|---|
-| `MSIX_PUBLISHER` | Package/Identity/Publisher | `CN=XXXXXXXX-...`; same for all three apps |
+| `MSIX_PUBLISHER` | Package/Identity/Publisher | `CN=XXXXXXXX-...`; same for every app |
 | `MSIX_PUBLISHER_DISPLAY_NAME` | Package/Properties/PublisherDisplayName | e.g. the company name as registered |
 | `MSIX_TRADE_IDENTITY_NAME` | Package/Identity/Name (Trade app) | e.g. `12345DigitglanceReliance.DigitGlanceTrade` |
 | `MSIX_BOOKS_IDENTITY_NAME` | Package/Identity/Name (Books app) | |
 | `MSIX_SCHOOL_IDENTITY_NAME` | Package/Identity/Name (School app) | |
+| `MSIX_COOP_IDENTITY_NAME` | Package/Identity/Name (Coop app) | `DIGITGLANCERELIANCELIMITE.DigitGlanceCoop` (set 3 Dec 2026) |
 | `MSIX_<PRODUCT>_DISPLAY_NAME` | the reserved name | Optional; only if it is not "DigitGlance <Product>" |
 
 Alternatively, fill `msix/store-identity.json` and commit it. Repository
@@ -196,7 +197,7 @@ available to test it.
    Verification appeals are limited to three attempts, so make the details
    match CAC exactly.
 2. **Reserve the names:** "DigitGlance Trade", "DigitGlance Books",
-   "DigitGlance School" (or your choice; if different, set
+   "DigitGlance School", "DigitGlance Coop" (or your choice; if different, set
    `MSIX_<PRODUCT>_DISPLAY_NAME`).
 3. **Copy the Package Identity** values (Name, Publisher, PublisherDisplayName)
    into the repo variables above.
@@ -217,7 +218,8 @@ available to test it.
      content to minors).
    - *Privacy policy URL*: `https://digitglance.com/privacy` (the live page,
      `apps/frontend/src/app/privacy` in the platform repo). It is required
-     because the app uses the internet. School can use the same URL.
+     because the app uses the internet. School and Coop can use the same URL
+     (Coop's sign-in page links to it).
    - *Pricing/availability*: free download (subscriptions are sold on the web).
      Choose the markets.
    - *Notes for certification*: the app is a desktop client for

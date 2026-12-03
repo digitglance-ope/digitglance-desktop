@@ -25,7 +25,7 @@ import {
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 export function readProductConfig(product, root = REPO_ROOT) {
-  if (!PRODUCTS.includes(product)) throw new Error(`unknown product "${product}" (trade|books|school)`);
+  if (!PRODUCTS.includes(product)) throw new Error(`unknown product "${product}" (trade|books|school|coop)`);
   const base = JSON.parse(readFileSync(join(root, "src-tauri", "tauri.conf.json"), "utf8"));
   const over = JSON.parse(readFileSync(join(root, "src-tauri", `tauri.${product}.conf.json`), "utf8"));
   return {

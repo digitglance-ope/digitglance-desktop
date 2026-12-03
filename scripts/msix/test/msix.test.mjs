@@ -34,6 +34,7 @@ const FAKE_STORE_ENV = {
   MSIX_TRADE_IDENTITY_NAME: "12345DigitglanceReliance.DigitGlanceTrade",
   MSIX_BOOKS_IDENTITY_NAME: "12345DigitglanceReliance.DigitGlanceBooks",
   MSIX_SCHOOL_IDENTITY_NAME: "12345DigitglanceReliance.DigitGlanceSchool",
+  MSIX_COOP_IDENTITY_NAME: "12345DigitglanceReliance.DigitGlanceCoop",
 };
 
 function tmp() {

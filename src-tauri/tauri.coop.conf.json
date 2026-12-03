@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DigitGlance Coop",
+  "version": "1.0.0",
+  "identifier": "com.digitglance.coop",
+  "build": {
+    "frontendDist": "../dist/coop"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "DigitGlance Coop",
+        "url": "index.html",
+        "width": 1320,
+        "height": 880,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true,
+        "fullscreen": false,
+        "decorations": true,
+        "create": false
+      }
+    ]
+  },
+  "bundle": {
+    "shortDescription": "Run your cooperative society in one place.",
+    "longDescription": "DigitGlance Coop — members and their records, savings, shares, levies and contributions, loans with guarantors, meetings and attendance, membership cards, statements and receipts, and a member portal where members see their balances and pay online. The full DigitGlance Coop product in a dedicated, secure native window.",
+    "icon": [
+      "icons/coop/32x32.png",
+      "icons/coop/128x128.png",
+      "icons/coop/128x128@2x.png",
+      "icons/coop/icon.icns",
+      "icons/coop/icon.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/digitglance-ope/digitglance-desktop/releases/download/coop-latest/latest.json"
+      ]
+    }
+  }
+}

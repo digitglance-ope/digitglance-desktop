@@ -1,11 +1,11 @@
 // DigitGlance — desktop shell.
 //
 // This is a thin, hardened native wrapper around the live web app. ONE shell
-// builds THREE separate single-product apps, each sold on its own: DigitGlance
-// Trade, DigitGlance Books and DigitGlance School. The product-specific window
-// title, bundle identifier, icons, landing page and updater feed all come from
-// `tauri.<product>.conf.json`, merged over the base `tauri.conf.json` at build
-// time (see .github/workflows/release-products.yml).
+// builds FOUR separate single-product apps, each sold on its own: DigitGlance
+// Trade, DigitGlance Books, DigitGlance School and DigitGlance Coop. The
+// product-specific window title, bundle identifier, icons, landing page and
+// updater feed all come from `tauri.<product>.conf.json`, merged over the base
+// `tauri.conf.json` at build time (see .github/workflows/release-products.yml).
 //
 // Product isolation is deliberate and must not regress: the app badged
 // "DigitGlance Trade" must never become a second front door into Books. Each
@@ -18,7 +18,11 @@
 // `?client=school-desktop` for a different reason: DigitGlance School is
 // licensed to a school as an institution and sold only on the web, so the web
 // app uses that signal to hide account creation and every billing surface in
-// this shell (Apple 3.1.1 / 3.1.3(c), Google Play billing).
+// this shell (Apple 3.1.1 / 3.1.3(c), Google Play billing). Coop is likewise
+// a single product on its own origin (coop.digitglance.com) and carries
+// `?client=coop-desktop` by the same convention; its main window also gets
+// the new-window link policy in src/links.rs (own pages in an app window,
+// other sites in the default browser).
 //
 // The window, its start URL and the security policy are declared in
 // `tauri.conf.json`; everything the products do — authentication, RLS/tenant
@@ -39,6 +43,8 @@
 // still has no IPC at all. See docs/LOCAL-STORE-API.md, src/till.rs and
 // src/print.rs.
 
+#[cfg(desktop)]
+pub mod links;
 #[cfg(desktop)]
 pub mod print;
 #[cfg(desktop)]
@@ -66,7 +72,7 @@ pub fn run() {
         // instead of opening a second one. (It also guarantees one process,
         // so one writer, on the till's database file.)
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            // Trade opens the till; Books and School the main launcher window.
+            // Trade opens the till; Books, School and Coop the main launcher window.
             let window = app
                 .get_webview_window("till")
                 .or_else(|| app.get_webview_window("main"));
@@ -154,6 +160,10 @@ pub fn run() {
                     store::crypto_key::SERVICE,
                 ));
                 app.manage(store::commands::StoreState::new(data_dir, keystore, enabled));
+
+                // Coop's main window is built here rather than from the config,
+                // so it can carry the new-window link policy (src/links.rs).
+                links::create_windows(app.handle())?;
             }
 
             // Desktop: download, then install only once no shift is open on

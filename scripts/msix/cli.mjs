@@ -77,7 +77,7 @@ function main() {
     );
     return 0;
   }
-  console.error("usage: cli.mjs version|identity|layout --product trade|books|school [...]");
+  console.error("usage: cli.mjs version|identity|layout --product trade|books|school|coop [...]");
   return 1;
 }
 

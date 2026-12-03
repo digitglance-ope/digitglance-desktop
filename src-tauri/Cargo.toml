@@ -60,6 +60,9 @@ fs4 = "1.1"
 getrandom = "0.3"
 # Silent receipt printing (src/print.rs): the till's ESC/POS arrives as base64.
 base64 = "0.22"
+# Links to other sites open in the default browser (src/links.rs). Used from
+# Rust only: the plugin is not registered and the web pages get no opener IPC.
+tauri-plugin-opener = "2"
 
 # Silent receipt printing on Windows: raw jobs to an installed printer through
 # the spooler (winspool). Same windows-sys line keyring already pulls in.

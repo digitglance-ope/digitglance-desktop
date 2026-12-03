@@ -30,6 +30,7 @@ name: Microsoft Store (MSIX)
 #   MSIX_PUBLISHER               Package/Identity/Publisher  ("CN=...")
 #   MSIX_PUBLISHER_DISPLAY_NAME  Package/Properties/PublisherDisplayName
 #   MSIX_TRADE_IDENTITY_NAME / MSIX_BOOKS_IDENTITY_NAME / MSIX_SCHOOL_IDENTITY_NAME
+#   / MSIX_COOP_IDENTITY_NAME
 #   MSIX_<PRODUCT>_DISPLAY_NAME  optional; only if the reserved name differs
 #                                from "DigitGlance <Product>"
 #
@@ -44,7 +45,7 @@ on:
         description: Product to package
         required: true
         type: choice
-        options: [trade, books, school]
+        options: [trade, books, school, coop]
       version:
         description: App version X.Y.Z (blank = the version in src-tauri/tauri.<product>.conf.json). Becomes MSIX X.Y.Z.0 and must be higher than the last Store submission.
         required: false
@@ -69,9 +70,11 @@ env:
   MSIX_TRADE_IDENTITY_NAME: ${{ vars.MSIX_TRADE_IDENTITY_NAME }}
   MSIX_BOOKS_IDENTITY_NAME: ${{ vars.MSIX_BOOKS_IDENTITY_NAME }}
   MSIX_SCHOOL_IDENTITY_NAME: ${{ vars.MSIX_SCHOOL_IDENTITY_NAME }}
+  MSIX_COOP_IDENTITY_NAME: ${{ vars.MSIX_COOP_IDENTITY_NAME }}
   MSIX_TRADE_DISPLAY_NAME: ${{ vars.MSIX_TRADE_DISPLAY_NAME }}
   MSIX_BOOKS_DISPLAY_NAME: ${{ vars.MSIX_BOOKS_DISPLAY_NAME }}
   MSIX_SCHOOL_DISPLAY_NAME: ${{ vars.MSIX_SCHOOL_DISPLAY_NAME }}
+  MSIX_COOP_DISPLAY_NAME: ${{ vars.MSIX_COOP_DISPLAY_NAME }}
 
 jobs:
   prepare:
